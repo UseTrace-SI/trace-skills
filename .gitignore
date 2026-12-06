@@ -1,0 +1,15 @@
+# Local Trace and Claude Code state. `trace init` writes these with paths for
+# one machine. A committed .mcp.json would also be loaded by Claude Code as a
+# plugin MCP server for everyone who installs the plugin.
+.trace/
+.mcp.json
+.claude/settings.local.json
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/

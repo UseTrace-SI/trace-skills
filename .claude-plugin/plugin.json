@@ -1,0 +1,32 @@
+{
+  "name": "trace",
+  "displayName": "Trace",
+  "version": "0.0.1",
+  "description": "Trace for Claude Code: explain why a line exists, check capture status, hand off or rewind recorded agent work, recall project memory, check code impact and run multi-agent reviews. Requires the trace CLI.",
+  "author": {
+    "name": "UseTrace-SI",
+    "url": "https://github.com/UseTrace-SI"
+  },
+  "homepage": "https://usetrace.si",
+  "repository": "https://github.com/UseTrace-SI/skills",
+  "license": "Apache-2.0",
+  "network": {
+    "hosts": [
+      "usetrace.si",
+      "github.com",
+      "api.github.com"
+    ]
+  },
+  "keywords": [
+    "trace",
+    "provenance",
+    "attribution",
+    "blame",
+    "rewind",
+    "handoff",
+    "code-review",
+    "memory",
+    "code-graph",
+    "skills"
+  ]
+}

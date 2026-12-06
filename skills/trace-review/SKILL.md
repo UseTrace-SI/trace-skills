@@ -1,6 +1,8 @@
 ---
 name: trace-review
-description: Run independent, sandboxed multi-agent code reviews with optional judge consolidation, prompt provenance, and PR Markdown or SARIF output.
+description: Run independent, sandboxed multi-agent code reviews with Trace, with optional judge consolidation, prompt provenance, and PR Markdown or SARIF output. Use when the user asks for a review of local changes, a commit range or a GitHub pull request, or before opening or merging a pull request with complex AI-generated changes.
+license: Apache-2.0
+compatibility: Requires the trace CLI in a Git repository initialized with trace init, and at least one reviewer agent (claude-code or codex) installed. Options that use Trace Graph or Trace Brain need those tools.
 ---
 
 # Trace Multi-Agent Code Review
@@ -13,6 +15,7 @@ Use this skill before opening a pull request or merging complex AI-generated cha
   ```sh
   trace review --agents claude-code,codex --no-launch
   ```
+  `--format markdown` and `--format sarif` need review results, so they cannot be combined with `--no-launch`. When there is nothing to review, Trace stops with `no reviewable changes (use --staged for staged changes)`.
 - **Run independent reviewers with a judge and prompt provenance:**
   ```sh
   trace review --agents claude-code,codex --judge codex --with-provenance --format markdown
@@ -74,3 +77,11 @@ Use this skill before opening a pull request or merging complex AI-generated cha
   For a single oversized file, list sections with `--list-sections` and choose
   a `--section-id` using the same revision and file selection. Cite the original
   head lines and note which section the findings cover.
+
+## Requirements
+
+- The `trace` CLI on `PATH`, run inside a Git repository that Trace records.
+- If `trace` is not found, Trace is not installed. Tell the user. The installer for macOS and Linux is `curl -fsSL https://usetrace.si/install.sh | sh`. In Claude Code with the Trace plugin, `/trace:setup` walks through it.
+- macOS ships an unrelated `trace` command of its own. `trace version` from the Trace CLI prints a line that starts with `trace `. If it prints anything else, the Trace CLI is not installed or not first on `PATH`.
+- If a command fails with `trace is not initialized`, the repository has not been set up. `trace init --agent <agent>` does that, for example with `claude-code` or `codex`.
+- Do not install or initialize Trace on your own. Leave that decision to the user.

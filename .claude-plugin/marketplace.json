@@ -1,0 +1,17 @@
+{
+  "name": "usetrace",
+  "description": "Claude Code plugins for Trace, the local history of coding-agent turns.",
+  "owner": {
+    "name": "UseTrace-SI",
+    "url": "https://github.com/UseTrace-SI"
+  },
+  "plugins": [
+    {
+      "name": "trace",
+      "source": "./",
+      "description": "Trace for Claude Code: explain why a line exists, check capture status, hand off or rewind recorded agent work, recall project memory, check code impact and run multi-agent reviews. Requires the trace CLI.",
+      "category": "development",
+      "homepage": "https://usetrace.si"
+    }
+  ]
+}

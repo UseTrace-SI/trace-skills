@@ -1,0 +1,17 @@
+{
+  "description": "Prints a one-line Trace setup hint when a session starts and the trace CLI is missing or this repository is not set up. It never installs or changes anything.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh\"; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
