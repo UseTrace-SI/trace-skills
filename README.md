@@ -11,19 +11,19 @@ This is version 0.0.1. The plugin and the skills call the Trace CLI and are of n
 In a Claude Code session:
 
 ```text
-/plugin marketplace add UseTrace-SI/skills
+/plugin marketplace add UseTrace-SI/trace-skills
 /plugin install trace@usetrace
 ```
 
 On Claude Code 2.1.275 or later, one line does both:
 
 ```text
-/plugin install trace --marketplace UseTrace-SI/skills
+/plugin install trace --marketplace UseTrace-SI/trace-skills
 ```
 
 Then run `/trace:setup` in a Git repository. It checks for the `trace` CLI, shows the install command if the CLI is missing, and sets the repository up for Claude Code only after you agree.
 
-From a shell, the same steps are `claude plugin marketplace add UseTrace-SI/skills` and `claude plugin install trace@usetrace`. To update or remove the plugin:
+From a shell, the same steps are `claude plugin marketplace add UseTrace-SI/trace-skills` and `claude plugin install trace@usetrace`. To update or remove the plugin:
 
 ```sh
 claude plugin marketplace update usetrace
@@ -110,7 +110,7 @@ The table below lists the name to use for other agents.
 The skills use the open [Agent Skills](https://agentskills.io/specification) format: one folder per skill with a `SKILL.md` inside. Any agent that reads that format can use them. Copy the folders under `skills/` into a directory your agent reads:
 
 ```sh
-git clone https://github.com/UseTrace-SI/skills.git trace-skills
+git clone https://github.com/UseTrace-SI/trace-skills.git trace-skills
 
 # For one project (run in the project root):
 mkdir -p .agents/skills

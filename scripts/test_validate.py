@@ -300,7 +300,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_readme_must_show_install_commands(self):
         text = (self.root / "README.md").read_text(encoding="utf-8")
-        self.write("README.md", text.replace("plugin install trace@usetrace", "plugin install trace").replace("marketplace add UseTrace-SI/skills", "marketplace add"))
+        self.write("README.md", text.replace("plugin install trace@usetrace", "plugin install trace").replace("marketplace add UseTrace-SI/trace-skills", "marketplace add"))
         self.assert_problem("README.md", "does not show the install command")
         self.assert_problem("README.md", "does not show the marketplace command")
 
