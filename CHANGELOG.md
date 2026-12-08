@@ -8,7 +8,7 @@ The first version of the Trace plugin for Claude Code, prepared for the Trace 0.
 
 ### Added
 
-- Claude Code plugin `trace` and marketplace `usetrace` (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, icon). Install with `/plugin marketplace add UseTrace-SI/skills` and `/plugin install trace@usetrace`.
+- Claude Code plugin `trace` and marketplace `usetrace` (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, icon). Install with `/plugin marketplace add UseTrace-SI/trace-skills` and `/plugin install trace@usetrace`.
 - Slash commands:
   - `/trace:setup` checks for the `trace` CLI, shows the install command if it is missing, and runs `trace init --agent claude-code` only after the user agrees.
   - `/trace:status` reports install, capture and companion state. It is read-only. With user-level capture hooks it does not pass on the `trace init` advice that `trace doctor` prints, and neither does `/trace:setup`.

@@ -8,7 +8,7 @@
     "url": "https://github.com/UseTrace-SI"
   },
   "homepage": "https://usetrace.si",
-  "repository": "https://github.com/UseTrace-SI/skills",
+  "repository": "https://github.com/UseTrace-SI/trace-skills",
   "license": "Apache-2.0",
   "network": {
     "hosts": [
