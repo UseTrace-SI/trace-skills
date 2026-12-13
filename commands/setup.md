@@ -20,10 +20,20 @@ If `trace` is not found:
 2. Otherwise Trace is not installed. Show the user the installer command and ask them to run it in their own terminal:
 
    ```sh
+   # macOS / Linux
    curl -fsSL https://usetrace.si/install.sh | sh
+
+   # Or via Homebrew (macOS / Linux)
+   brew tap UseTrace-SI/tap && brew install trace
    ```
 
-   Tell them what it does. It supports macOS and Linux on Intel and ARM, and needs `curl`, `tar` and either `shasum` or `sha256sum`. It downloads `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. It needs no sudo and does not edit shell profiles, so `$HOME/.local/bin` has to be on `PATH`. Setting `TRACE_INSTALL_DIR` changes the directory. Trace itself needs Git, because it records only inside Git repositories.
+   On Windows (PowerShell):
+
+   ```powershell
+   irm https://usetrace.si/install.ps1 | iex
+   ```
+
+   Tell them what the shell installer does. It supports macOS and Linux on Intel and ARM, and needs `curl`, `tar` and either `shasum` or `sha256sum`. It downloads `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. It needs no sudo and does not edit shell profiles, so `$HOME/.local/bin` has to be on `PATH`. Setting `TRACE_INSTALL_DIR` changes the directory. Trace itself needs Git, because it records only inside Git repositories.
 
    The alternative is to build the CLI from a clone of https://github.com/UseTrace-SI/trace-cli with `make build`, which needs Go 1.26.0 or newer. That writes `bin/trace` inside the clone and nothing else: the user has to put that file on `PATH`, and it does not build `trace-brain` or `trace-graph`. Those come with the installer, or from `make companions` when clones of trace-brain and trace-graph sit next to the trace-cli clone.
 

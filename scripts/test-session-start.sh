@@ -229,6 +229,11 @@ status=0
 out=$(cd "$repo_plain/src" && env -i PATH="$bin_trace" HOME="$home_empty" "$hook_shell" "$hook" 2>&1) || status=$?
 expect_hint 'no CLAUDE_PROJECT_DIR: uses the working directory' "$not_set_up"
 
+# When neither CLAUDE_CONFIG_DIR nor HOME is set, the hook must not probe /.claude.
+status=0
+out=$(cd "$repo_plain" && env -i PATH="$bin_trace" CLAUDE_PROJECT_DIR="$repo_plain" "$hook_shell" "$hook" 2>&1) || status=$?
+expect_hint 'no HOME and no CLAUDE_CONFIG_DIR: hint without probing root' "$not_set_up"
+
 # --- invariants -------------------------------------------------------------
 
 if command -v python3 >/dev/null 2>&1; then

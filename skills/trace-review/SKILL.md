@@ -30,13 +30,13 @@ Use this skill before opening a pull request or merging complex AI-generated cha
   trace review --rev 'origin/main...HEAD' --agent codex --structured --json > review.json
   trace export --format pr-markdown --rev 'origin/main...HEAD' --out provenance.md
   ```
-  Load `review.json` from **Trace: Show Review Findings** in VS Code at the reviewed head. Review `provenance.md` before sharing it.
-  For a publication preview on a compatible Trace Platform, use
-  `trace review github-request review.json --finding 2,5` to prepare a payload
-  with just findings 2 and 5. Use the same numbers when preparing approval from
-  that preview. Publishing to GitHub requires the user's explicit authorization.
-  In VS Code, **Trace: Preview GitHub Review Publication** lets the user select
-  the findings and inspect the proposed comments before confirming.
+  Review `review.json` and `provenance.md` locally before sharing them.
+  To prepare a GitHub publication preview on a compatible Trace Platform, generate the structured report with PR metadata (`--github-pr-url URL` or `--github-pr FILE`), then run:
+  ```sh
+  trace review --github-pr-url https://github.com/ORG/REPO/pull/123 --agent codex --structured --json > pr-review.json
+  trace review github-request pr-review.json --finding 2,5
+  ```
+  Use the same finding numbers when preparing approval from that preview. Publishing to GitHub requires the user's explicit authorization.
 
 - **Inspect evidence for a committed range before launching a reviewer.** Add
   `--with-impact` when Trace Graph is available. Add `--decision-query` with a
@@ -50,10 +50,9 @@ Use this skill before opening a pull request or merging complex AI-generated cha
   review input. Use the PR provenance export above when sharing attribution.
   If the team has a committed review policy, use `--rules REVIEW.md` (or its
   repository-relative path) and verify `criteria.commit` before using the
-  findings. VS Code offers the same file under **Review criteria**.
+  findings.
   For a planned rollout, add `--decision-valid-at RFC3339` to see which
   decisions apply on that date and were already recorded at the review base.
-  VS Code offers the same option under **Project decisions for a specific date**.
 
 - **Review a specific GitHub pull request.** Use `--github-pr-url URL` with a
   user-provided github.com PR link and configured GitHub CLI. Use
@@ -65,8 +64,7 @@ Use this skill before opening a pull request or merging complex AI-generated cha
 
 - **Review follow-up commits.** Use `--since-review FILE` with current
   PR metadata from `--github-pr-url URL` or `--github-pr FILE` and a completed,
-  unscoped structured Trace JSON report. **Trace: Preview GitHub Pull Request
-  Follow-up** in VS Code accepts the same sources. Preserve the distinction
+  unscoped structured Trace JSON report. Preserve the distinction
   between the earlier reviewed head and the PR merge base. Run a full review
   if Trace rejects the earlier coverage or the branch was rewritten.
 

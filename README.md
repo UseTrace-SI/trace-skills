@@ -93,6 +93,12 @@ curl -fsSL https://usetrace.si/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+Or install via Homebrew on macOS and Linux:
+
+```sh
+brew tap UseTrace-SI/tap && brew install trace
+```
+
 The installer supports macOS and Linux on Intel and ARM, and needs `curl`, `tar` and either `shasum` or `sha256sum`. It installs `trace`, `trace-brain`, `trace-graph` and the `trc` alias into `$HOME/.local/bin` and verifies their checksums. Set `TRACE_INSTALL_DIR` to use another directory. macOS ships an unrelated `trace` command of its own, so keep the install directory ahead of the system directories on `PATH`, as the `export` line above does. Trace itself needs Git, because it records only inside Git repositories.
 
 To build the CLI from source instead, clone [trace-cli](https://github.com/UseTrace-SI/trace-cli) and run `make build`, which needs Go 1.26.0 or newer. That writes `bin/trace` inside the clone, so put that file on `PATH` yourself. It does not build Trace Brain or Trace Graph, which the `trace-context` and `trace-impact` skills use. Those come with the installer, or from `make companions` when clones of trace-brain and trace-graph sit next to the trace-cli clone.
@@ -182,7 +188,7 @@ sh scripts/test-session-start.sh
 
 ## Security
 
-Do not open a public issue for a vulnerability. Report it privately as described in the [security policy](https://github.com/UseTrace-SI/.github/blob/main/SECURITY.md).
+Do not open a public issue for a vulnerability. Report it privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 

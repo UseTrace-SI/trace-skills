@@ -70,8 +70,14 @@ done
 
 # User-level capture hooks (trace setup, trace enable) create the store on
 # their own when a session starts, so there is nothing to suggest.
-settings=${CLAUDE_CONFIG_DIR:-${HOME:-}/.claude}/settings.json
-if [ -f "$settings" ] && grep -q 'hook claude-code SessionStart' "$settings" 2>/dev/null; then
+if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
+  settings=$CLAUDE_CONFIG_DIR/settings.json
+elif [ -n "${HOME:-}" ]; then
+  settings=$HOME/.claude/settings.json
+else
+  settings=
+fi
+if [ -n "$settings" ] && [ -f "$settings" ] && grep -q 'hook claude-code SessionStart' "$settings" 2>/dev/null; then
   exit 0
 fi
 

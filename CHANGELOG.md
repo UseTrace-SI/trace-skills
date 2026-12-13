@@ -2,7 +2,16 @@
 
 Notable changes to the Trace skills and the Claude Code plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the `version` field in `.claude-plugin/plugin.json`.
 
-## [0.0.1] - Unreleased
+## [Unreleased]
+
+### Changed
+
+- `trace-review` clarifies that `trace review github-request` requires a report generated with `--github-pr-url` or `--github-pr`, and removes retired VS Code extension command names.
+- `trace-impact` aligns `graph_impact` documentation with the updated `trace` and `trace-graph` MCP tools (`callers`, `callees`, `both`, depth 1–20).
+- `hooks/session-start.sh` skips checking user Claude settings when neither `CLAUDE_CONFIG_DIR` nor `HOME` is set.
+- Added repository-local `SECURITY.md` and documented Homebrew (`UseTrace-SI/tap`) and Windows install options in `/trace:setup` and `README.md`.
+
+## [0.0.1] - 2026-12-09
 
 The first version of the Trace plugin for Claude Code, prepared for the Trace 0.0.1 release.
 

@@ -74,7 +74,7 @@ If you changed `.github/workflows/`, run [actionlint](https://github.com/rhysd/a
 
 ## Security
 
-Do not open a public issue for a vulnerability. Report it privately as described in the [security policy](https://github.com/UseTrace-SI/.github/blob/main/SECURITY.md).
+Do not open a public issue for a vulnerability. Report it privately as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
