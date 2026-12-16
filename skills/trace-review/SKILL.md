@@ -2,12 +2,14 @@
 name: trace-review
 description: Run independent, sandboxed multi-agent code reviews with Trace, with optional judge consolidation, prompt provenance, and PR Markdown or SARIF output. Use when the user asks for a review of local changes, a commit range or a GitHub pull request, or before opening or merging a pull request with complex AI-generated changes.
 license: Apache-2.0
-compatibility: Requires the trace CLI in a Git repository initialized with trace init, and at least one reviewer agent (claude-code or codex) installed. Options that use Trace Graph or Trace Brain need those tools.
+compatibility: Requires the trace CLI in a Git repository initialized with trace init, and at least one reviewer agent (e.g. claude-code or codex) installed. Options that use Trace Graph or Trace Brain need those tools.
 ---
 
 # Trace Multi-Agent Code Review
 
 Use this skill before opening a pull request or merging complex AI-generated changes.
+
+Launching reviewer or judge agents invokes external agent CLIs and model calls. Preview with `--no-launch` or get explicit user confirmation before running a live review, unless the user explicitly asked to launch reviewers now.
 
 ## Commands
 
@@ -35,8 +37,9 @@ Use this skill before opening a pull request or merging complex AI-generated cha
   ```sh
   trace review --github-pr-url https://github.com/ORG/REPO/pull/123 --agent codex --structured --json > pr-review.json
   trace review github-request pr-review.json --finding 2,5
+  trace review github-request pr-review.json --finding 2,5 --preview preview.json
   ```
-  Use the same finding numbers when preparing approval from that preview. Publishing to GitHub requires the user's explicit authorization.
+  Use the same finding numbers when preparing approval from that preview; `--preview preview.json` attaches the approval digest from a saved Platform preview response. Publishing to GitHub requires the user's explicit authorization.
 
 - **Inspect evidence for a committed range before launching a reviewer.** Add
   `--with-impact` when Trace Graph is available. Add `--decision-query` with a
@@ -79,7 +82,7 @@ Use this skill before opening a pull request or merging complex AI-generated cha
 ## Requirements
 
 - The `trace` CLI on `PATH`, run inside a Git repository that Trace records.
-- If `trace` is not found, Trace is not installed. Tell the user. The installer for macOS and Linux is `curl -fsSL https://usetrace.si/install.sh | sh`. In Claude Code with the Trace plugin, `/trace:setup` walks through it.
-- macOS ships an unrelated `trace` command of its own. `trace version` from the Trace CLI prints a line that starts with `trace `. If it prints anything else, the Trace CLI is not installed or not first on `PATH`.
+- If `trace` is not found, Trace is not installed. Tell the user. Install options: macOS/Linux shell installer (`curl -fsSL https://usetrace.si/install.sh | sh`), Homebrew on macOS/Linux (`brew tap UseTrace-SI/tap && brew install trace`), or Windows preview PowerShell installer (`irm https://usetrace.si/install.ps1 | iex`, installing to `%LOCALAPPDATA%\Programs\Trace\bin`; pass `-AddToPath` to add it to user `PATH`). In Claude Code with the Trace plugin, `/trace:setup` walks through it.
+- macOS ships an unrelated `trace` command of its own. `trace version` from the Trace CLI prints a line that starts with `trace `. If it prints anything else, the Trace CLI is not installed or not ahead of `/usr/bin` on `PATH`.
 - If a command fails with `trace is not initialized`, the repository has not been set up. `trace init --agent <agent>` does that, for example with `claude-code` or `codex`.
 - Do not install or initialize Trace on your own. Leave that decision to the user.

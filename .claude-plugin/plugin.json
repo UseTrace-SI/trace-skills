@@ -1,7 +1,7 @@
 {
   "name": "trace",
   "displayName": "Trace",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Trace for Claude Code: explain why a line exists, check capture status, hand off or rewind recorded agent work, recall project memory, check code impact and run multi-agent reviews. Requires the trace CLI.",
   "author": {
     "name": "UseTrace-SI",

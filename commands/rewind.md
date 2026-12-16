@@ -1,6 +1,6 @@
 ---
 description: Restore working tree files to an earlier Trace step, with a preview and an explicit confirmation first.
-argument-hint: "<step> | undo"
+argument-hint: "<step> | undo [step]"
 disable-model-invocation: true
 ---
 
@@ -27,8 +27,24 @@ A rewind rewrites files in the working tree. Never skip the preview or the confi
 
    Trace saves a safety step before it writes, and prints `Undo with: trace rewind --undo <n>`. Pass that line on to the user.
 
-If the target is `undo`, preview with `trace rewind --undo --dry-run`, confirm with the user, then run `trace rewind --undo`. It restores the files as they were before the last rewind.
+If the target is `undo` (with an optional positive safety step `<n>`):
 
-If the user wants only some paths restored, add `--files '<glob>'` to both the preview and the apply command.
+1. Preview the undo with JSON so you get a plan ID:
+
+   ```sh
+   trace rewind --undo [step] --dry-run --json
+   ```
+
+   Omit `[step]` to undo the last rewind, or pass `<n>` to undo a specific safety step. Show the user the `changed` files and keep the `plan_id`.
+2. Ask the user to confirm. Stop if they do not.
+3. Apply exactly the previewed undo plan:
+
+   ```sh
+   trace rewind --undo [step] --expect-plan <plan_id>
+   ```
+
+   It restores the files as they were before that rewind while preserving unrelated edits.
+
+If the user wants only some paths restored during a forward rewind (`trace rewind <step>`), add `--files '<glob>'` to both the preview and the apply command. Note that `--files` does not apply to `--undo`, because `--undo` always uses the original rewind's paths and rejects `--files`.
 
 If `trace` is missing, or it fails with `trace is not initialized`, say so and point to `/trace:setup`.

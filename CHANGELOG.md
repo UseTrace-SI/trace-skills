@@ -2,14 +2,36 @@
 
 Notable changes to the Trace skills and the Claude Code plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the `version` field in `.claude-plugin/plugin.json`.
 
-## [Unreleased]
+## [0.0.2] - 2026-12-16
+
+### Added
+
+- Seven zero-memorization Claude Code slash commands (12 total):
+  - `/trace:menu [intent]` — read-only command center and workflow router that inspects local repo state, recommends next actions and shows the grouped `/trace:*` cheat sheet.
+  - `/trace:context [query | file]` — read-only progressive-disclosure recall across Trace Brain, Trace history and Trace Graph.
+  - `/trace:impact [symbol | changes]` — read-only direct caller, transitive blast radius, local diff impact and stale-fact checks.
+  - `/trace:review [staged | rev | pr-url]` — safe multi-agent review workflow (`disable-model-invocation: true`) with `--no-launch` preview, confirmation before launching reviewers/judge, `--with-provenance`, `--with-impact` and `github-request --preview`.
+  - `/trace:remember <note>` — saves a redacted project decision to Trace Brain (`disable-model-invocation: true`) after confirming note text and scope.
+  - `/trace:trail [list | create | show | findings | gate]` — inspects and manages Trace goal trails (`disable-model-invocation: true`), confirming before mutating actions.
+  - `/trace:undo` — inspects `trace op log`, previews `trace undo --dry-run` and applies `trace undo` only after confirmation (`disable-model-invocation: true`).
+- Portable discovery skill [`trace-guide`](skills/trace-guide/SKILL.md) (6 skills total) so Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot CLI and Antigravity also get zero-memorization workflow guidance.
+- Repository-local `SECURITY.md` and `.gitattributes` (`*.sh text eol=lf`).
 
 ### Changed
 
-- `trace-review` clarifies that `trace review github-request` requires a report generated with `--github-pr-url` or `--github-pr`, and removes retired VS Code extension command names.
-- `trace-impact` aligns `graph_impact` documentation with the updated `trace` and `trace-graph` MCP tools (`callers`, `callees`, `both`, depth 1–20).
-- `hooks/session-start.sh` skips checking user Claude settings when neither `CLAUDE_CONFIG_DIR` nor `HOME` is set.
-- Added repository-local `SECURITY.md` and documented Homebrew (`UseTrace-SI/tap`) and Windows install options in `/trace:setup` and `README.md`.
+- Updated all skills and `/trace:setup` with Trace `0.0.2` Homebrew (`UseTrace-SI/tap`) and Windows preview PowerShell (`%LOCALAPPDATA%\Programs\Trace\bin`, `-AddToPath`) install options.
+- Broadened prompt-injection untrusted-data framing across `trace-context`, `trace-why`, `trace-handoff`, `/trace:why`, `/trace:resume` and the new commands so all recalled memories and recorded history are treated as untrusted quoted data, with `poison_warnings` flagging detected injection patterns.
+- Hardened `trace-review` to advise `--no-launch` preview or explicit user confirmation before launching reviewer/judge agents, document `trace review github-request ... --preview preview.json`, and clarify reviewer agent examples `(e.g. claude-code or codex)`.
+- Updated `trace-impact` and `trace-context` to cover `trace-graph` `freshness` / `graph_refresh` / `--auto-refresh` and `trace` MCP `brain_check_stale`, `graph_report` and `get_session_tree` tools, plus alignment of `graph_impact` (`callers`, `callees`, `both`, depth 1–20) and `trace review github-request` PR metadata requirements.
+- Pinned `actions/checkout` to its commit SHA in `.github/workflows/ci.yml` and added a `HOOK_SHELL=/bin/bash` pass to CI.
+- Tightened `scripts/validate.py` (with unit tests in `scripts/test_validate.py`) to reject CRLF in hook scripts, enforce HTTPS URLs on manifest author/owner/homepage fields, reject unquoted YAML boolean case variants (`True`/`False`/`TRUE`/`FALSE`), require bare unique hostnames in `network.hosts`, require `SECURITY.md`, and catch hook invocations of `trace` via `"$trace_path"` or `trc`.
+
+### Fixed
+
+- `hooks/session-start.sh` now validates a real Git worktree (`.git/HEAD` or a `.git` file beginning with `gitdir: `) instead of any stray `.git` directory, canonicalizes relative or trailing-slash `CLAUDE_PROJECT_DIR`, honors `CLAUDE_CONFIG_DIR` only when absolute (and skips user settings when neither `CLAUDE_CONFIG_DIR` nor `HOME` is set), and probes `/opt/homebrew/bin/trace`, `/usr/local/bin/trace`, `/home/linuxbrew/.linuxbrew/bin/trace` and `TRACE_INSTALL_DIR` in addition to `~/.local/bin/trace`.
+- `/trace:setup` now probes Homebrew and `TRACE_INSTALL_DIR` paths before advising installation, checks `trace-brain` and `trace-graph` separately instead of non-portable `command -v trace-brain trace-graph`, guards unset `CLAUDE_CONFIG_DIR`/`HOME`, preserves standalone `.trace-brain/memory.db` precedence when wiring `trace-brain` MCP, and notes `core.hooksPath` manual instructions from `trace init`.
+- `/trace:status` now checks user-level Claude settings (guarded against unset `CLAUDE_CONFIG_DIR`/`HOME`) before stopping on `trace is not initialized`, so user-level hook setups are reported accurately without suggesting `/trace:setup`.
+- `/trace:rewind` now previews and applies `undo [step]` with `--dry-run --json` and `--expect-plan <plan_id>` and notes that `--files` does not apply to `--undo`.
 
 ## [0.0.1] - 2026-12-09
 

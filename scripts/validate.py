@@ -33,7 +33,8 @@ USE_WHEN_RE = re.compile(r"\bUse (?:when|before|after)\b")
 LINK_RE = re.compile(r"\[[^\]\n]*\]\(([^)\s]+)\)")
 PLUGIN_ROOT_RE = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([A-Za-z0-9._/-]+)")
 QUOTED_PLUGIN_ROOT_RE = re.compile(r'"\$\{CLAUDE_PLUGIN_ROOT\}[^"]*"')
-NOT_A_STRING_RE = re.compile(r"^(?:null|~|yes|no|on|off|[-+]?[0-9][0-9._]*(?:e[-+]?[0-9]+)?)$", re.IGNORECASE)
+NOT_A_STRING_RE = re.compile(r"^(?:null|~|true|false|yes|no|on|off|[-+]?[0-9][0-9._]*(?:e[-+]?[0-9]+)?)$", re.IGNORECASE)
+HOST_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$")
 REDIRECT_RE = re.compile(r"[0-9]?>>?\s*(&[0-9-]|[^\s;|&)]*)")
 
 SKIP_DIRS = {".git", ".trace", "node_modules", "__pycache__"}
@@ -59,6 +60,15 @@ MAX_HOOK_TIMEOUT_SECONDS = 10
 HOOK_FORBIDDEN_RE = re.compile(
     r"(?<![\w.$-])(?:curl|wget|nc|ssh|scp|git|npm|pip|brew|sudo|eval|rm|mv|cp|mkdir|touch|tee)(?![\w./-])"
 )
+HOOK_TRACE_EXEC_RE = re.compile(
+    r"(?:^|[;&|`]|&&|\|\||\$\(|\b(?:then|do|else|exec|command|env)\b)\s*"
+    r"(?:\"(?:[^\"]*/)?|(?:[^\s\"'`|;&()]+/)?)"
+    r"(?:\$\{?trace_path\}?|trace|trc)\"?(?=\s|$|[;|&)])"
+)
+SAFE_CASE_ALT_RE = re.compile(r"^(?:''|[A-Za-z0-9_./*?\[\]!^:+@,~%=-])+$")
+CONTROL_TOKEN_RE = re.compile(r";;|&&|\|\||[;&|(){}]|(?:\\.|[^\s;&|(){}\\])+")
+CASE_CMD_INTRO_WORDS = {"then", "do", "else", "elif", "!"}
+CASE_CMD_SEPARATORS = {";", ";;", "&", "&&", "|", "||", "(", "{"}
 
 # Built from parts so this file does not trip its own check.
 INTERNAL_BUILD_RE = re.compile(r"(?i)\b" + "so" + r"lo\.[0-9]")
@@ -239,9 +249,12 @@ def check_plugin_manifest(root: Path, files: list[str], report: Report):
     if "description" in manifest:
         check_text(manifest["description"], rel, "description", 300, report)
     author = manifest.get("author")
-    if "author" in manifest and (not isinstance(author, dict) or not isinstance(author.get("name"), str) or not author["name"].strip()):
-        report.add(rel, "'author' must be an object with a non-empty 'name'")
-    for key in ("homepage", "repository"):
+    if "author" in manifest:
+        if not isinstance(author, dict) or not isinstance(author.get("name"), str) or not author["name"].strip():
+            report.add(rel, "'author' must be an object with a non-empty 'name'")
+        elif "url" in author and not is_https_url(author["url"]):
+            report.add(rel, "'author.url' must be an https URL")
+    for key in ("homepage", "repository", "documentationUrl", "supportUrl"):
         if key in manifest and not is_https_url(manifest[key]):
             report.add(rel, f"'{key}' must be an https URL")
     if "license" in manifest:
@@ -258,8 +271,10 @@ def check_plugin_manifest(root: Path, files: list[str], report: Report):
     network = manifest.get("network")
     if "network" in manifest:
         hosts = network.get("hosts") if isinstance(network, dict) else None
-        if not isinstance(hosts, list) or not all(isinstance(h, str) and h.strip() for h in hosts):
-            report.add(rel, "'network.hosts' must be a list of host names")
+        if not isinstance(hosts, list) or not all(isinstance(h, str) and HOST_RE.match(h) for h in hosts):
+            report.add(rel, "'network.hosts' must be a list of bare host names")
+        elif len(set(hosts)) != len(hosts):
+            report.add(rel, "'network.hosts' contains duplicates")
     icon = manifest.get("icon")
     if "icon" in manifest:
         if not isinstance(icon, str) or not icon.startswith("./") or icon[2:] not in files:
@@ -291,6 +306,8 @@ def check_marketplace(root: Path, files: list[str], manifest, report: Report):
     owner = marketplace.get("owner")
     if not isinstance(owner, dict) or not isinstance(owner.get("name"), str) or not owner["name"].strip():
         report.add(rel, "'owner' must be an object with a non-empty 'name'")
+    elif "url" in owner and not is_https_url(owner["url"]):
+        report.add(rel, "'owner.url' must be an https URL")
     plugins = marketplace.get("plugins")
     if not isinstance(plugins, list) or not plugins:
         report.add(rel, "'plugins' must be a non-empty list")
@@ -327,6 +344,8 @@ def check_marketplace(root: Path, files: list[str], manifest, report: Report):
             report.add(rel, f"{where}: version '{entry['version']}' does not match {source_manifest_rel}")
         if "description" in entry and entry["description"] != source_manifest.get("description"):
             report.add(rel, f"{where}: description differs from {source_manifest_rel}; keep the two identical")
+        if "homepage" in entry and not is_https_url(entry["homepage"]):
+            report.add(rel, f"{where}: 'homepage' must be an https URL")
     return marketplace
 
 
@@ -415,25 +434,129 @@ def check_commands(root: Path, files: list[str], skills: list[str], report: Repo
     return sorted(commands)
 
 
+def _preprocess_shell_line(line: str) -> str:
+    """Strip unquoted '#' comments and collapse single-quoted strings to ''."""
+    out: list[str] = []
+    in_single = False
+    in_double = False
+    escaped = False
+    for index, ch in enumerate(line):
+        if escaped:
+            out.append(ch)
+            escaped = False
+            continue
+        if in_single:
+            if ch == "'":
+                in_single = False
+                out.append("'")
+            continue
+        if ch == "\\":
+            out.append(ch)
+            escaped = True
+            continue
+        if in_double:
+            out.append(ch)
+            if ch == '"':
+                in_double = False
+            continue
+        if ch == "'":
+            in_single = True
+            out.append("'")
+        elif ch == '"':
+            in_double = True
+            out.append(ch)
+        elif ch == "#" and (index == 0 or line[index - 1] in " \t;|&()"):
+            break
+        else:
+            out.append(ch)
+    return "".join(out).strip()
+
+
+def _is_safe_case_pattern(prefix: str) -> bool:
+    """Return True when prefix is a static POSIX case arm pattern list."""
+    alternatives = prefix.split("|")
+    return bool(alternatives) and all(SAFE_CASE_ALT_RE.match(alt.strip()) for alt in alternatives)
+
+
+def _advance_case_stack(case_stack: list[str], control_code: str) -> None:
+    """Update the stack of open case states ('header', 'pattern', 'body')."""
+    at_cmd_pos = True
+    can_be_esac = True
+    for token in CONTROL_TOKEN_RE.findall(control_code):
+        if token == ";;":
+            if case_stack:
+                case_stack[-1] = "pattern"
+            at_cmd_pos = True
+            can_be_esac = True
+        elif token in CASE_CMD_SEPARATORS:
+            at_cmd_pos = True
+            can_be_esac = token == ";"
+        elif token == ")":
+            if case_stack and case_stack[-1] == "pattern":
+                case_stack[-1] = "body"
+                at_cmd_pos = True
+                can_be_esac = True
+            else:
+                at_cmd_pos = False
+                can_be_esac = False
+        elif token == "}":
+            at_cmd_pos = False
+            can_be_esac = False
+        elif at_cmd_pos and token == "case":
+            case_stack.append("header")
+            at_cmd_pos = False
+            can_be_esac = False
+        elif case_stack and case_stack[-1] == "header" and token == "in":
+            case_stack[-1] = "pattern"
+            at_cmd_pos = False
+            can_be_esac = True
+        elif case_stack and can_be_esac and token == "esac":
+            case_stack.pop()
+            at_cmd_pos = False
+            can_be_esac = False
+        elif at_cmd_pos and token in CASE_CMD_INTRO_WORDS:
+            at_cmd_pos = True
+            can_be_esac = False
+        else:
+            at_cmd_pos = False
+            can_be_esac = False
+
+
 def check_hook_script(root: Path, rel: str, report: Report) -> None:
-    text = read_text(root, rel, report)
-    if text is None:
+    try:
+        text = (root / rel).read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as error:
+        report.add(rel, f"cannot be read as UTF-8 text ({error})")
         return
+    if "\r" in text:
+        report.add(rel, "must use LF line endings (CRLF breaks '#!/bin/sh')")
     lines = text.splitlines()
     if not lines or lines[0].strip() != "#!/bin/sh":
         report.add(rel, "must start with '#!/bin/sh'")
+    case_stack: list[str] = []
     for number, line in enumerate(lines, start=1):
-        code = line.strip()
-        if not code or code.startswith("#"):
+        code = _preprocess_shell_line(line)
+        if not code:
             continue
-        # Quoted text is data, not commands.
-        code = re.sub(r"'[^']*'", "''", code)
-        match = HOOK_FORBIDDEN_RE.search(code)
+        check_code = code
+        if (
+            case_stack
+            and case_stack[-1] == "pattern"
+            and ")" in code
+            and not re.match(r"^(?:case|if|elif|while|until|for|esac|else|fi|done|then|do|in)(?:\s|$|;)", code)
+        ):
+            before_paren, after_paren = code.split(")", 1)
+            if _is_safe_case_pattern(before_paren):
+                check_code = after_paren.strip()
+                case_stack[-1] = "body"
+        control_code = re.sub(r'"(?:\\.|[^"\\])*"', '""', check_code)
+        _advance_case_stack(case_stack, control_code)
+        match = HOOK_FORBIDDEN_RE.search(check_code)
         if match:
             report.add(rel, f"line {number}: '{match.group(0)}' is not allowed, the hook may only read local state")
-        if re.search(r"\btrace\s+[a-z]", code):
+        if re.search(r"\b(?:trace|trc)\s+[a-z-]", check_code) or HOOK_TRACE_EXEC_RE.search(check_code):
             report.add(rel, f"line {number}: the hook must not run the trace CLI")
-        for target in REDIRECT_RE.findall(code):
+        for target in REDIRECT_RE.findall(check_code):
             if target != "/dev/null" and not target.startswith("&"):
                 report.add(rel, f"line {number}: the hook must not write files (redirect to '{target or '?'}')")
 
@@ -528,7 +651,7 @@ def check_markdown_links(root: Path, files: list[str], report: Report) -> None:
 
 
 def check_docs(root: Path, files: list[str], manifest, marketplace, skills: list[str], commands: list[str], report: Report) -> None:
-    for required in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md"):
+    for required in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md"):
         if required not in files:
             report.add(required, "missing")
     if not isinstance(manifest, dict):

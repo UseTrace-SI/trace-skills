@@ -4,7 +4,7 @@
 
 Do not open a public GitHub issue for a security vulnerability in `trace-skills`.
 
-Please report vulnerabilities privately through [GitHub Security Advisories](https://github.com/UseTrace-SI/trace-skills/security/advisories/new) or by emailing `security@usetrace.si` with:
+Please report vulnerabilities privately through [GitHub Security Advisories](https://github.com/UseTrace-SI/trace-skills/security/advisories/new) (or [trace-cli Security Advisories](https://github.com/UseTrace-SI/trace-cli/security/advisories/new) for Trace CLI vulnerabilities) with:
 
 - A description of the vulnerability and potential impact.
 - Minimal steps to reproduce.

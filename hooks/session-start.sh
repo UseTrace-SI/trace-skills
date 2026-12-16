@@ -10,7 +10,7 @@
 # Set TRACE_PLUGIN_NO_HINT=1 to silence it.
 
 # Emit one hint and stop. The message is embedded in JSON verbatim, so it must
-# be plain ASCII without double quotes, backslashes or percent signs.
+# be a single line of plain ASCII without double quotes or backslashes.
 hint() {
   printf '{"systemMessage":"%s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$1" "$1"
   exit 0
@@ -18,9 +18,9 @@ hint() {
 
 [ -z "${TRACE_PLUGIN_NO_HINT:-}" ] || exit 0
 
-# The Trace installer supports macOS and Linux. Stay silent everywhere else
-# (Git Bash on Windows, for example) instead of suggesting steps that cannot
-# work there.
+# This POSIX shell hint runs on macOS and Linux. Stay silent elsewhere (Git
+# Bash on Windows, for example) where PATH conventions and installer locations
+# differ.
 os=$(uname -s 2>/dev/null)
 case "$os" in
   Linux | Darwin) ;;
@@ -38,17 +38,34 @@ if [ "$os" = Darwin ]; then
 fi
 
 if [ -z "$trace_path" ]; then
-  if [ -n "${HOME:-}" ] && [ -x "$HOME/.local/bin/trace" ]; then
-    hint 'Trace: the trace CLI is installed in ~/.local/bin, but PATH does not find it there. Run /trace:setup for the fix.'
+  case "${TRACE_INSTALL_DIR:-}" in
+    /*)
+      if [ -f "$TRACE_INSTALL_DIR/trace" ] && [ -x "$TRACE_INSTALL_DIR/trace" ]; then
+        hint 'Trace: the trace CLI is installed in TRACE_INSTALL_DIR, but PATH does not find it ahead of /usr/bin. Run /trace:setup for the fix.'
+      fi
+      ;;
+  esac
+  if [ -n "${HOME:-}" ] && [ -f "$HOME/.local/bin/trace" ] && [ -x "$HOME/.local/bin/trace" ]; then
+    hint 'Trace: the trace CLI is installed in ~/.local/bin, but PATH does not find it ahead of /usr/bin. Run /trace:setup for the fix.'
+  fi
+  if [ -f /opt/homebrew/bin/trace ] && [ -x /opt/homebrew/bin/trace ]; then
+    hint 'Trace: the trace CLI is installed in /opt/homebrew/bin, but PATH does not find it ahead of /usr/bin. Run /trace:setup for the fix.'
+  fi
+  if [ -f /usr/local/bin/trace ] && [ -x /usr/local/bin/trace ]; then
+    hint 'Trace: the trace CLI is installed in /usr/local/bin, but PATH does not find it ahead of /usr/bin. Run /trace:setup for the fix.'
+  fi
+  if [ -f /home/linuxbrew/.linuxbrew/bin/trace ] && [ -x /home/linuxbrew/.linuxbrew/bin/trace ]; then
+    hint 'Trace: the trace CLI is installed in /home/linuxbrew/.linuxbrew/bin, but PATH does not find it ahead of /usr/bin. Run /trace:setup for the fix.'
   fi
   hint 'Trace: the trace CLI was not found on PATH. Run /trace:setup for install steps (nothing is installed automatically).'
 fi
 
 # Find the enclosing Git work tree without starting git.
 dir=${CLAUDE_PROJECT_DIR:-$PWD}
+dir=$(CDPATH='' cd -- "$dir" 2>/dev/null && pwd) || exit 0
 root=
 while [ -n "$dir" ]; do
-  if [ -e "$dir/.git" ]; then
+  if [ -f "$dir/.git/HEAD" ] || { [ -f "$dir/.git" ] && grep -q '^gitdir: ' "$dir/.git" 2>/dev/null; }; then
     root=$dir
     break
   fi
@@ -69,14 +86,17 @@ done
 [ ! -f "$root/.trace/trace.db" ] || exit 0
 
 # User-level capture hooks (trace setup, trace enable) create the store on
-# their own when a session starts, so there is nothing to suggest.
-if [ -n "${CLAUDE_CONFIG_DIR:-}" ]; then
-  settings=$CLAUDE_CONFIG_DIR/settings.json
-elif [ -n "${HOME:-}" ]; then
-  settings=$HOME/.claude/settings.json
-else
-  settings=
-fi
+# their own when a session starts, so there is nothing to suggest. Match
+# trace-cli by honoring CLAUDE_CONFIG_DIR only when it is absolute.
+settings=
+case "${CLAUDE_CONFIG_DIR:-}" in
+  /*) settings=$CLAUDE_CONFIG_DIR/settings.json ;;
+  *)
+    if [ -n "${HOME:-}" ]; then
+      settings=$HOME/.claude/settings.json
+    fi
+    ;;
+esac
 if [ -n "$settings" ] && [ -f "$settings" ] && grep -q 'hook claude-code SessionStart' "$settings" 2>/dev/null; then
   exit 0
 fi
