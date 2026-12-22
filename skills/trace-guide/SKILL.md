@@ -2,7 +2,7 @@
 name: trace-guide
 description: Help choose the right Trace workflow, CLI command or MCP tool across history, line provenance, project memory, code graph, goal trails, multi-agent reviews and safe recovery. Use when the user asks what Trace can do, asks for Trace commands, or wants help choosing between Trace history, memory, code graph, trails, reviews or recovery.
 license: Apache-2.0
-compatibility: Works with the trace, trace-brain and trace-graph CLIs in a Git repository. Portable across Claude Code, Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot CLI and Antigravity.
+compatibility: Works with the trace, trace-brain and trace-graph CLIs in a Git repository. Portable across Claude Code, Codex, Cursor, OpenCode, GitHub Copilot CLI and Antigravity.
 ---
 
 # Trace Guide & Workflow Router

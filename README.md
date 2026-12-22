@@ -1,10 +1,10 @@
 # Trace skills and Claude Code plugin
 
-The agent side of [Trace](https://usetrace.si): a Claude Code plugin (12 `/trace:*` commands, a zero-memorization `/trace:menu` router and a local-only session hint) and six portable `SKILL.md` skills for **Claude Code, Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot CLI and Antigravity**.
+The agent side of [Trace](https://usetrace.si): a Claude Code plugin (12 `/trace:*` commands, a zero-memorization `/trace:menu` router and a local-only session hint) and six portable `SKILL.md` skills for **Claude Code, Codex, Cursor, OpenCode, GitHub Copilot CLI and Antigravity**.
 
 Trace records every coding-agent turn in a local `.trace/` store inside your Git repository. The skills teach an agent *when* and *how* to use that record through the `trace`, `trace-brain` and `trace-graph` command-line tools: to explain why a line exists, recall earlier decisions, check what a change affects, hand work to another agent, and review it.
 
-This is version 0.0.2. The plugin and the skills call the Trace CLI and are of no use without it, so [install Trace](#install-the-trace-cli) first, or let `/trace:setup` show you how.
+This is version 0.0.3. The plugin and the skills call the Trace CLI and are of no use without it, so [install Trace](#install-the-trace-cli) first, or let `/trace:setup` show you how.
 
 ## Install in Claude Code
 
@@ -144,12 +144,11 @@ A project's `.agents/skills/` is read by every agent in this table except Claude
 | Claude Code | the plugin above, or `.claude/skills/` | `~/.claude/skills/` | `trace init --agent claude-code` |
 | Codex | `.agents/skills/` | `~/.agents/skills/` | `trace init --agent codex` |
 | Cursor | `.agents/skills/`, `.cursor/skills/` | `~/.agents/skills/`, `~/.cursor/skills/` | `trace init --agent cursor` |
-| Gemini CLI | `.agents/skills/`, `.gemini/skills/` | `~/.agents/skills/`, `~/.gemini/skills/` | `trace init --agent gemini` |
 | OpenCode | `.agents/skills/`, `.opencode/skills/`, `.claude/skills/` | `~/.agents/skills/`, `~/.config/opencode/skills/`, `~/.claude/skills/` | `trace init --agent opencode` |
 | GitHub Copilot CLI | `.agents/skills/`, `.github/skills/`, `.claude/skills/` | `~/.agents/skills/`, `~/.copilot/skills/` | `trace init --agent copilot` |
 | Antigravity | `.agents/skills/` | `~/.gemini/config/skills/` | `trace init --agent agy` |
 
-The directories come from each agent's documentation, read on 2026-12-06: [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://learn.chatgpt.com/docs/build-skills), [Cursor](https://cursor.com/docs/skills), [Gemini CLI](https://geminicli.com/docs/cli/skills/), [OpenCode](https://opencode.ai/docs/skills/), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) and [Antigravity](https://antigravity.google/docs/skills/). For an agent that is not listed, use the skills directory its documentation names.
+The directories come from each agent's documentation, read on 2026-12-06: [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://learn.chatgpt.com/docs/build-skills), [Cursor](https://cursor.com/docs/skills), [OpenCode](https://opencode.ai/docs/skills/), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) and [Antigravity](https://antigravity.google/docs/skills/). For an agent that is not listed, use the skills directory its documentation names.
 
 A copy install gives you the six skills. The `/trace:*` commands and the session hint belong to the Claude Code plugin. Copied skills do not update themselves: pull this repository and copy again.
 
@@ -161,20 +160,19 @@ A copy install gives you the six skills. The `/trace:*` commands and the session
 | Claude Code, copy install | yes | no | no | documentation |
 | Codex | yes | no | no | documentation |
 | Cursor | yes | no | no | documentation |
-| Gemini CLI | yes | no | no | documentation |
 | OpenCode | yes | no | no | documentation |
 | GitHub Copilot CLI | yes | no | no | documentation |
 | Antigravity | yes | no | no | documentation |
 
 "Documentation" means that the skills directory was taken from the agent's documentation and that the skills follow the Agent Skills format. The skills were not run inside that agent.
 
-- **Trace.** Written for Trace 0.0.2. Every command, flag and MCP tool name in the commands and skills was checked against `trace`, `trace-brain` and `trace-graph` binaries built from source.
+- **Trace.** Written for Trace 0.0.3. The validator checks every `trace` command, flag and agent name against [what each release has](scripts/capabilities.json), a list trace-cli takes from its published binaries. The `trace-brain`, `trace-graph` and MCP tool names were checked against binaries built from source.
 - **Claude Code.** Checked on Claude Code 2.1.337. The one-line `--marketplace` install needs 2.1.275 or later.
 - **Operating systems.** The shell installer supports macOS and Linux, and the PowerShell installer supports Windows (preview). The session hint runs on macOS and Linux and stays silent elsewhere.
 
 ## Versioning
 
-The version is the `version` field in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json). It is 0.0.2, the version of the Trace release this repository is written for. Claude Code compares that field to decide whether an installed plugin is out of date, so every change that should reach users raises it and adds a section to [CHANGELOG.md](CHANGELOG.md).
+The version is the `version` field in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json). It is 0.0.3, the version of the Trace release this repository is written for. Claude Code compares that field to decide whether an installed plugin is out of date, so every change that should reach users raises it and adds a section to [CHANGELOG.md](CHANGELOG.md).
 
 ## Repository layout
 

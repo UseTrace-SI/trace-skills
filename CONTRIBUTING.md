@@ -4,7 +4,7 @@ Thank you for helping with the Trace skills and the Claude Code plugin. This fil
 
 ## Ground rules
 
-1. **Write only what exists.** Every command, flag, output string and MCP tool name in a skill or command has to be checked against a real `trace`, `trace-brain` or `trace-graph` binary before you write it down. Use `--help`, or run it in a scratch repository. An agent follows these files literally, so a flag that does not exist turns into a failed command for every user.
+1. **Write only what exists.** Every command, flag, output string and MCP tool name in a skill or command has to be checked against a real `trace`, `trace-brain` or `trace-graph` binary before you write it down. Use `--help`, or run it in a scratch repository. An agent follows these files literally, so a flag that does not exist turns into a failed command for every user. The validator checks `trace` commands, flags and agent names against `scripts/capabilities.json`, a copy of trace-cli's `docs/capabilities.json`; copy it again when you raise the version.
 2. **The user stays in control.** Nothing in this repository may install software, initialize a repository, rewind files or start another agent unless the user agreed to that step. Commands that change state set `disable-model-invocation: true` and ask before acting.
 3. **No capture hooks and no MCP servers in the plugin.** `trace init` installs both for a repository. The README explains why the plugin leaves them out, and the validator enforces it.
 4. **Skills stay portable.** A skill is `skills/<name>/SKILL.md` in the [Agent Skills](https://agentskills.io/specification) format, so the same folder works in the plugin and as a copy in other agents. Anything specific to Claude Code goes into `commands/` or `hooks/`.

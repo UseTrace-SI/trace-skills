@@ -466,6 +466,26 @@ class RepositoryTests(unittest.TestCase):
         self.write("README.md", text.replace("`trace-impact`", "trace-impact"))
         self.assert_problem("README.md", "does not describe the skill `trace-impact`")
 
+    def test_trace_commands_must_exist_in_the_release(self):
+        self.write("skills/trace-guide/extra.md", "Run `trace blam file.go` and `trace is not initialized`.\n")
+        self.assert_problem("skills/trace-guide/extra.md", "`trace blam` does not exist")
+        self.write("skills/trace-guide/extra.md", "```sh\ntrace init --agent codex\ntrace rewind 3 --dry-rn --json\n```\n")
+        self.assert_problem("skills/trace-guide/extra.md", "`trace rewind` has no --dry-rn")
+        self.write("skills/trace-guide/extra.md", "`trace review --agents claude-code,gemini`\n")
+        self.assert_problem("skills/trace-guide/extra.md", "does not record the agent 'gemini'")
+        # Not released yet, so users of this version do not have it.
+        self.write("skills/trace-guide/extra.md", "`trace verify`\n")
+        self.assert_problem("skills/trace-guide/extra.md", "`trace verify` does not exist")
+        # Prose and words after a command are no commands.
+        self.write("skills/trace-guide/extra.md", "To trace every call, use `trace log` and trace foo by hand.\n")
+        self.assertEqual([p for p in self.problems() if "extra.md" in p and "Trace" in p], [])
+
+    def test_capabilities_must_know_the_version(self):
+        self.edit_json("scripts/capabilities.json", lambda d: d["releases"].pop())
+        self.assert_problem("scripts/capabilities.json", "does not know version")
+        (self.root / "scripts/capabilities.json").unlink()
+        self.assert_problem("scripts/capabilities.json", "missing")
+
     def test_release_hygiene(self):
         text = (self.root / "README.md").read_text(encoding="utf-8")
         self.write("README.md", text + "\nRun go install example.com/x/cmd/x@" + "latest.\n")
