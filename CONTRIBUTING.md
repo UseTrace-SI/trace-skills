@@ -70,6 +70,7 @@ If you changed `.github/workflows/`, run [actionlint](https://github.com/rhysd/a
 ## Commits and pull requests
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) prefixes: `feat:`, `fix:`, `docs:`, `ci:`, `build:`, `test:`.
+- Turn on the Git hooks once per clone with `git config core.hooksPath .githooks`. AI tools are not credited as co-authors: the hooks remove such lines and CI refuses them.
 - Keep one logical change per commit, and say in the pull request how you verified the commands you touched.
 
 ## Security
