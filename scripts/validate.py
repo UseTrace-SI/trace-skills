@@ -70,6 +70,15 @@ CONTROL_TOKEN_RE = re.compile(r";;|&&|\|\||[;&|(){}]|(?:\\.|[^\s;&|(){}\\])+")
 CASE_CMD_INTRO_WORDS = {"then", "do", "else", "elif", "!"}
 CASE_CMD_SEPARATORS = {";", ";;", "&", "&&", "|", "||", "(", "{"}
 
+# A copy of trace-cli's docs/capabilities.json: since which release every
+# command and flag exists, and the agents it records.
+CAPABILITIES = "scripts/capabilities.json"
+CODE_RE = re.compile(r"^[ \t]*```.*?^[ \t]*```|`[^`\n]+`", re.MULTILINE | re.DOTALL)
+TRACE_COMMAND_RE = re.compile(r"(?<![\w./:-])trace ([a-z][a-z-]+)(?: ([a-z][a-z-]+))?([^`\n;&|)]*)")
+FLAG_RE = re.compile(r"(?<![\w-])--[a-z][a-z-]*")
+AGENT_VALUE_RE = re.compile(r"--agents?[ =]([a-z][a-z,-]*)")
+GLOBAL_FLAGS = {"--help", "--json", "--repo"}
+
 # Built from parts so this file does not trip its own check.
 INTERNAL_BUILD_RE = re.compile(r"(?i)\b" + "so" + r"lo\.[0-9]")
 GO_INSTALL_LATEST_RE = re.compile(r"go\s+install\s+\S*@" + "latest")
@@ -683,6 +692,48 @@ def check_docs(root: Path, files: list[str], manifest, marketplace, skills: list
             report.add("CHANGELOG.md", f"has no '## [{version}]' section for the version in plugin.json")
 
 
+def check_trace_commands(root: Path, files: list[str], manifest, report: Report) -> None:
+    """Every `trace` command, flag and agent that is written down exists in the
+    release named by plugin.json. An agent follows these files literally."""
+    if CAPABILITIES not in files:
+        report.add(CAPABILITIES, "missing: copy trace-cli's docs/capabilities.json")
+        return
+    known = load_json(root, CAPABILITIES, report)
+    version = manifest.get("version") if isinstance(manifest, dict) else None
+    if not isinstance(known, dict) or not isinstance(version, str) or not SEMVER_RE.match(version):
+        return
+    release = version_key(version)
+    if version not in [item["version"] for item in known["releases"]] and version != known["next"]:
+        report.add(CAPABILITIES, f"does not know version {version} of plugin.json; copy it from trace-cli again")
+        return
+    available = {name for name, since in known["commands"].items() if version_key(since) <= release}
+    available |= {name for name, gone in known["removed"].items() if version_key(gone) > release}
+    for rel in files:
+        if not rel.endswith(".md") or rel == "CHANGELOG.md":
+            continue
+        text = read_text(root, rel, report)
+        for code in CODE_RE.findall(text or ""):
+            for first, second, rest in TRACE_COMMAND_RE.findall(code):
+                command = f"{first} {second}" if f"{first} {second}" in available else first
+                # Output such as "trace is not initialized" is no command.
+                if first == "is":
+                    continue
+                if command not in available:
+                    report.add(rel, f"`trace {command}` does not exist in Trace {version}")
+                    continue
+                for flag in FLAG_RE.findall(rest):
+                    if flag not in GLOBAL_FLAGS and f"{command} {flag}" not in available:
+                        report.add(rel, f"`trace {command}` has no {flag} in Trace {version}")
+                for names in AGENT_VALUE_RE.findall(rest):
+                    for name in names.split(","):
+                        if f"agent:{name}" not in available:
+                            report.add(rel, f"Trace {version} does not record the agent '{name}'")
+
+
+def version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split("-", 1)[0].split("."))
+
+
 def check_hygiene(root: Path, files: list[str], report: Report) -> None:
     if ".mcp.json" in files:
         report.add(".mcp.json", "must not be committed: Claude Code would load it as a plugin MCP server")
@@ -714,6 +765,7 @@ def validate(root: Path) -> list[str]:
     check_hooks(root, files, report)
     check_markdown_links(root, files, report)
     check_docs(root, files, manifest, marketplace, skills, commands, report)
+    check_trace_commands(root, files, manifest, report)
     check_hygiene(root, files, report)
     # A file can fail more than one check in the same way; report it once.
     return list(dict.fromkeys(report.problems))

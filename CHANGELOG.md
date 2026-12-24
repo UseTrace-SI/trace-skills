@@ -2,6 +2,16 @@
 
 Notable changes to the Trace skills and the Claude Code plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the `version` field in `.claude-plugin/plugin.json`.
 
+## [0.0.3] - unreleased
+
+### Changed
+
+- `scripts/validate.py` checks every `trace` command, flag and agent name in the skills, commands and documentation against `scripts/capabilities.json`, trace-cli's list of what each release has.
+
+### Removed
+
+- Gemini CLI from the lists of agents. Google discontinued it in favour of Antigravity CLI, and Trace 0.0.3 no longer records it, so `trace init --agent gemini` fails.
+
 ## [0.0.2] - 2026-12-16
 
 ### Added
