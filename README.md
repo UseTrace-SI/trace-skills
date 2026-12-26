@@ -1,10 +1,10 @@
 # Trace skills and Claude Code plugin
 
-The agent side of [Trace](https://usetrace.si): a Claude Code plugin (12 `/trace:*` commands, a zero-memorization `/trace:menu` router and a local-only session hint) and six portable `SKILL.md` skills for **Claude Code, Codex, Cursor, OpenCode, GitHub Copilot CLI and Antigravity**.
+The [Trace](https://usetrace.si) plugin for Claude Code includes 13 `/trace:*` commands, a `/trace:menu` router and a local-only session hint. Seven portable `SKILL.md` skills work with **Claude Code, Codex, Cursor, OpenCode, GitHub Copilot CLI and Antigravity**.
 
 Trace records every coding-agent turn in a local `.trace/` store inside your Git repository. The skills teach an agent *when* and *how* to use that record through the `trace`, `trace-brain` and `trace-graph` command-line tools: to explain why a line exists, recall earlier decisions, check what a change affects, hand work to another agent, and review it.
 
-This is version 0.0.3. The plugin and the skills call the Trace CLI and are of no use without it, so [install Trace](#install-the-trace-cli) first, or let `/trace:setup` show you how.
+This checkout targets **0.0.4 (unreleased)**. The plugin and skills need the Trace CLI. [Install Trace](#install-the-trace-cli) first, or let `/trace:setup` show you how. The published CLI may lack the new [review readiness](#check-review-readiness) commands.
 
 ## Install in Claude Code
 
@@ -38,7 +38,7 @@ Removing the plugin leaves Trace itself alone. `trace uninstall` removes Trace's
 
 ### Commands
 
-The plugin ships 12 task-oriented `/trace:*` commands so you do not need to memorize `trace`, `trace-brain` or `trace-graph` flags. Start with `/trace:menu` whenever you are not sure which command fits.
+Start with `/trace:menu` whenever you are unsure which of the 13 commands fits.
 
 | Command | What it does |
 | --- | --- |
@@ -49,7 +49,8 @@ The plugin ships 12 task-oriented `/trace:*` commands so you do not need to memo
 | `/trace:why <file>:<line>` | Explains why a line exists, from the agent turn recorded for it (`trace why --messages`). With only a file, it starts from `trace blame`. Read-only. |
 | `/trace:impact [symbol \| changes]` | Checks direct callers (`graph_neighbors`), transitive blast radius (`graph_impact`), local diff impact (`trace-graph inspect changes`) and stale architectural facts (`brain_check_stale`). Read-only. |
 | `/trace:remember <note>` | Confirms note text and scope, reminds about `<private>` redaction, and saves a redacted project decision to Trace Brain (`trace-brain remember`), with an optional stale-fact check. |
-| `/trace:trail [list \| create \| show \| findings \| gate]` | Inspects or manages Trace goal trails (`trace trail list`, `show`, `create`, `findings`, `gate`), confirming before any mutating action. |
+| `/trace:trail [list \| create \| show \| findings \| gate]` | Inspects or manages Trace goal trails, checks a strict gate at the current commit and confirms before any mutating action. |
+| `/trace:verify [BASE..HEAD]` | Reports readiness for review, missing checks, findings and evidence for a committed change. Read-only. |
 | `/trace:review [staged \| rev \| pr-url]` | Previews a redacted multi-agent code review plan with `trace review --no-launch`, confirms reviewer/judge agents before launching, and supports `--with-provenance`, `--with-impact` and `github-request --preview`. |
 | `/trace:resume [step, session or branch]` | Loads the handoff of earlier recorded work into the current session with `trace resume --no-launch --no-rewind`. It does not touch your files and does not start another agent. |
 | `/trace:rewind <step> \| undo [step]` | Previews the files a rewind (or `--undo [step]`) would change, asks you to confirm, then restores them with `trace rewind --expect-plan`. |
@@ -58,6 +59,14 @@ The plugin ships 12 task-oriented `/trace:*` commands so you do not need to memo
 `/trace:setup`, `/trace:remember`, `/trace:trail`, `/trace:review`, `/trace:rewind` and `/trace:undo` change state or launch external agents, so they set `disable-model-invocation: true` and only you can start them. Claude cannot invoke them on its own.
 
 `trace doctor` looks for capture hooks inside the repository only. If you record Claude Code through user-level hooks (`trace setup --agent claude-code`), it reports `agent integration installed` as failed and suggests `trace init`. `/trace:status` and `/trace:setup` treat that result as expected and do not suggest `trace init`, which would add a second set of capture hooks.
+
+### Check review readiness
+
+Use `/trace:verify` for the commits on your branch or `/trace:verify HEAD~1..HEAD` for the last commit. The workflow runs `trace verify --json` and pins `trace evidence list --rev "BASE..HEAD" --json` to the two commit IDs in that report. It excludes uncommitted edits and does not launch reviewers, run checks or contact live CI.
+
+Exit **0** means ready for review. Exit **2** includes a report explaining why the change is pending, blocked or unverified. Exit **1** means the command failed. Shared passes and approvals cannot prove readiness. Check the source and revision of each claim. A ready report grants no merge or deployment approval.
+
+For a specific trail, `/trace:trail gate <id>` runs `trace trail gate --strict --json -- TRAIL_ID` against the current Git head. Exit **2** includes the case where nothing was required. On an older CLI, check `trace verify --help`, `trace evidence list --help` and `trace trail gate --help`. If a required capability is missing, the workflow stops instead of relaxing the gate.
 
 ### Skills
 
@@ -71,6 +80,7 @@ Claude loads a skill on its own when a task matches its description. Each one is
 | [`trace-impact`](skills/trace-impact/SKILL.md) | Checking callers, transitive impact, dead code and boundaries before changing shared symbols (`trace-graph` `neighbors`, `impact`, `inspect`, `compare`, `freshness`/`graph_refresh`/`--auto-refresh`, `graph_report`), and `trace-brain facts check-stale` / `brain_check_stale`. |
 | [`trace-handoff`](skills/trace-handoff/SKILL.md) | Handing work to another agent, session or worktree, and rewinding safely (`trace resume <step\|session\|branch> --agent ...`, `trace rewind` and `--undo` with `--expect-plan`). |
 | [`trace-review`](skills/trace-review/SKILL.md) | Independent multi-agent reviews with `--no-launch` previews, judge consolidation, prompt provenance, and PR Markdown, SARIF or `github-request --preview` output (`trace review`). |
+| [`trace-verify`](skills/trace-verify/SKILL.md) | Checking exact-commit review readiness, evidence, test gaps and strict trail gates without starting a review. |
 
 ### Session hint
 
@@ -150,9 +160,11 @@ A project's `.agents/skills/` is read by every agent in this table except Claude
 
 The directories come from each agent's documentation, read on 2026-12-06: [Claude Code](https://code.claude.com/docs/en/skills), [Codex](https://learn.chatgpt.com/docs/build-skills), [Cursor](https://cursor.com/docs/skills), [OpenCode](https://opencode.ai/docs/skills/), [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) and [Antigravity](https://antigravity.google/docs/skills/). For an agent that is not listed, use the skills directory its documentation names.
 
-A copy install gives you the six skills. The `/trace:*` commands and the session hint belong to the Claude Code plugin. Copied skills do not update themselves: pull this repository and copy again.
+A copy install gives you the seven skills. The `/trace:*` commands and the session hint belong to the Claude Code plugin. Pull this repository and copy again to update installed skills.
 
 ## Compatibility
+
+The table summarizes prior compatibility checks. The new verification workflow has not been exercised in live agent sessions.
 
 | Agent | Skills | `/trace:*` commands | Session hint | How it was checked |
 | --- | --- | --- | --- | --- |
@@ -166,13 +178,13 @@ A copy install gives you the six skills. The `/trace:*` commands and the session
 
 "Documentation" means that the skills directory was taken from the agent's documentation and that the skills follow the Agent Skills format. The skills were not run inside that agent.
 
-- **Trace.** Written for Trace 0.0.3. The validator checks every `trace` command, flag and agent name against [what each release has](scripts/capabilities.json), a list trace-cli takes from its published binaries. The `trace-brain`, `trace-graph` and MCP tool names were checked against binaries built from source.
+- **Trace.** The validator checks `trace` commands, flags and agent names against [trace-cli's capability list](scripts/capabilities.json), which covers published binaries and the next release. The `trace-brain`, `trace-graph` and MCP tool names were checked against binaries built from source.
 - **Claude Code.** Checked on Claude Code 2.1.337. The one-line `--marketplace` install needs 2.1.275 or later.
 - **Operating systems.** The shell installer supports macOS and Linux, and the PowerShell installer supports Windows (preview). The session hint runs on macOS and Linux and stays silent elsewhere.
 
 ## Versioning
 
-The version is the `version` field in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json). It is 0.0.3, the version of the Trace release this repository is written for. Claude Code compares that field to decide whether an installed plugin is out of date, so every change that should reach users raises it and adds a section to [CHANGELOG.md](CHANGELOG.md).
+The `version` field in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) tracks the target Trace release. Claude Code compares that field to decide whether an installed plugin is out of date, so every change that should reach users raises it and adds a section to [CHANGELOG.md](CHANGELOG.md).
 
 ## Repository layout
 

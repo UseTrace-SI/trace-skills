@@ -473,15 +473,18 @@ class RepositoryTests(unittest.TestCase):
         self.assert_problem("skills/trace-guide/extra.md", "`trace rewind` has no --dry-rn")
         self.write("skills/trace-guide/extra.md", "`trace review --agents claude-code,gemini`\n")
         self.assert_problem("skills/trace-guide/extra.md", "does not record the agent 'gemini'")
-        # Not released yet, so users of this version do not have it.
-        self.write("skills/trace-guide/extra.md", "`trace verify`\n")
-        self.assert_problem("skills/trace-guide/extra.md", "`trace verify` does not exist")
         # Prose and words after a command are no commands.
         self.write("skills/trace-guide/extra.md", "To trace every call, use `trace log` and trace foo by hand.\n")
         self.assertEqual([p for p in self.problems() if "extra.md" in p and "Trace" in p], [])
 
+    def test_older_release_lacks_verification(self):
+        self.edit_json(".claude-plugin/plugin.json", lambda d: d.update(version="0.0.3"))
+        self.assert_problem("commands/verify.md", "`trace verify` does not exist in Trace 0.0.3")
+        self.assert_problem("skills/trace-verify/SKILL.md", "`trace evidence` does not exist in Trace 0.0.3")
+        self.assert_problem("commands/trail.md", "`trace trail gate` has no --strict in Trace 0.0.3")
+
     def test_capabilities_must_know_the_version(self):
-        self.edit_json("scripts/capabilities.json", lambda d: d["releases"].pop())
+        self.edit_json(".claude-plugin/plugin.json", lambda d: d.update(version="999.0.0"))
         self.assert_problem("scripts/capabilities.json", "does not know version")
         (self.root / "scripts/capabilities.json").unlink()
         self.assert_problem("scripts/capabilities.json", "missing")

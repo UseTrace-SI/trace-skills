@@ -2,6 +2,16 @@
 
 Notable changes to the Trace skills and the Claude Code plugin. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version is the `version` field in `.claude-plugin/plugin.json`.
 
+## [0.0.4] - unreleased
+
+### Added
+
+- Read-only `/trace:verify [BASE..HEAD]`, the portable [`trace-verify`](skills/trace-verify/SKILL.md) skill and menu routing for review readiness. They inspect evidence for the exact commit, distinguish shared claims from required checks and explain negative reports on exit 2.
+
+### Changed
+
+- `/trace:trail gate <id>` uses `--strict` at the current Git head. A trail with no required checks cannot pass. The workflow stops if the installed CLI lacks strict gates.
+
 ## [0.0.3] - unreleased
 
 ### Changed

@@ -41,6 +41,7 @@ Quietly inspect the local state:
 2. Recommend 1 to 3 next actions that match the current state:
    - CLI missing, or Git repo not initialized and no user-level hooks -> `/trace:setup`
    - Working tree has uncommitted changes -> `/trace:impact changes` or `/trace:review`
+   - Committed branch changes -> `/trace:verify` for review readiness
    - Initialized and clean -> `/trace:context`, `/trace:why <file>:<line>`, or `/trace:trail list`
    - Recent rewind or local Trace op -> `/trace:undo` or `/trace:rewind`
 3. Display the grouped `/trace:*` cheat sheet:
@@ -60,6 +61,7 @@ Quietly inspect the local state:
    - `/trace:trail [list | create | show | findings | gate]` — inspect or manage goal trails and eval gates (asks before mutating)
 
    **Review & Handoff**
+   - `/trace:verify [BASE..HEAD]` — check review readiness and evidence for the exact committed change (read-only)
    - `/trace:review [staged | rev | pr-url]` — preview and run a sandboxed multi-agent review (asks before launching)
    - `/trace:resume [step | session | branch]` — load earlier handoff context without rewinding or launching (read-only)
 
@@ -71,6 +73,7 @@ Quietly inspect the local state:
 
 Match the user's intent to the closest workflow above:
 
+- For review readiness or evidence, follow `/trace:verify`. For a named trail gate, follow the strict check in `/trace:trail gate <id>`. Stop if the CLI lacks the required commands or flags. Never substitute a live review or a permissive gate.
 - For **read-only** intents (status, context/memory recall, explaining why a line exists, symbol/diff impact, resuming handoff context, listing/showing trails or checking trail gates/findings), run the matching read-only inspection directly and mention the direct `/trace:<name>` command for next time.
 - For **mutating or agent-launching** intents (setup/init, launching a live review, saving a memory, creating/modifying a trail, rewinding files, undoing an operation), do not mutate state or launch external agents from `/trace:menu`. Show a read-only preview if helpful (for example `trace status`, `trace op log`, or `trace review --no-launch`) and give the exact `/trace:<name>` command to run.
 
