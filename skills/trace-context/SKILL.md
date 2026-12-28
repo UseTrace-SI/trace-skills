@@ -11,6 +11,8 @@ Use this skill at the start of a task or before making architectural decisions i
 
 ## Workflow
 
+When taking over, start with the Trace MCP tool `get_brief` or `trace brief --json`. Use `trace brief --path path/to/file.go --json` if the user is asking about the last work on one file. Check unfinished requests and uncommitted work before editing. Only look up more history if the task calls for it. An older CLI can list recent steps with `trace log`.
+
 1. **Start with progressive disclosure (save tokens):**
    - When the Trace Brain MCP server (`trace-brain mcp`) is connected, call `brain_search` with `compact: true` first to scan 120-char previews.
    - Only call `brain_get(id)` for the 1 to 3 memories directly relevant to the current task.

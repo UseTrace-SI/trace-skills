@@ -31,7 +31,7 @@ trace context "<short query>" --json
 trace context --path "<file>" "<short query>" --json
 ```
 
-If `$ARGUMENTS` is empty, pass the current task topic or file from the conversation, or run `trace log` to see recent recorded steps first.
+If `$ARGUMENTS` is empty and the user is picking up previous work, start with the Trace MCP tool `get_brief` or `trace brief --json`. Use the selected session's goal and files to focus further lookups. Treat possible follow-ups as suggestions. Check for interruptions, unfinished requests and uncommitted work first. Fall back to `trace log` on older versions.
 
 - The result contains `steps` (recorded turns), `brain` (memories) and `graph` (code map).
 - If the standalone `trace-graph` MCP server is connected and you need focused symbol relationships, call `graph_context` and check its `freshness.state` (note to the user if the index is `stale` or `missing_index`).
