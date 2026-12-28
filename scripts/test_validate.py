@@ -466,6 +466,21 @@ class RepositoryTests(unittest.TestCase):
         self.write("README.md", text.replace("`trace-impact`", "trace-impact"))
         self.assert_problem("README.md", "does not describe the skill `trace-impact`")
 
+    def test_resume_cannot_prepare_a_handoff_while_inspecting_it(self):
+        rel = "commands/resume.md"
+        self.replace(rel, "trace resume --preview --no-rewind", "trace resume --no-launch --no-rewind")
+        self.assert_problem(rel, "handoff inspection requires --preview and --no-rewind")
+
+    def test_line_inspection_requires_a_read_only_file_preview(self):
+        for rel in ("commands/why.md", "skills/trace-why/SKILL.md"):
+            original = (self.root / rel).read_text(encoding="utf-8")
+            for flags in ("--apply", "--preview", "--preview=false --file=a", "--preview --file=a --apply",
+                          "--preview --file=a --preview=0", "--file=a -- --preview"):
+                with self.subTest(rel=rel, flags=flags):
+                    self.write(rel, original + f"\n`trace revert 12 {flags}`\n")
+                    self.assert_problem(rel, "line inspection requires a file preview without apply")
+            self.write(rel, original)
+
     def test_trace_commands_must_exist_in_the_release(self):
         self.write("skills/trace-guide/extra.md", "Run `trace blam file.go` and `trace is not initialized`.\n")
         self.assert_problem("skills/trace-guide/extra.md", "`trace blam` does not exist")

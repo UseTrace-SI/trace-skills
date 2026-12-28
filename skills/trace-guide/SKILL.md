@@ -22,13 +22,13 @@ Before recommending commands, check what is available locally without modifying 
 | --- | --- | --- | --- |
 | Check setup, daemon and companion health | `trace status`, `trace doctor`, `trace companions status` | — | `/trace:status`, `/trace:setup` |
 | Recall history, decisions and code context before working | `trace context`, `trace-brain recall` / `get`, MCP `brain_search(compact=true)` -> `brain_get`, `get_context`, `get_session_tree` | `trace-context` | `/trace:context` |
-| Explain why a line or file exists | `trace why --messages <file>:<line>`, `trace blame <file>`, `trace show <step>`, MCP `why_line` | `trace-why` | `/trace:why` |
+| Explain a working line or a claim on committed code | `trace explain <file>:<line>`, `trace explain <file>:<line> --rev HEAD`, `trace blame <file>`, MCP `explain_line` | `trace-why` | `/trace:why` |
 | Check callers, blast radius, diff impact or stale facts | `trace-graph neighbors`, `trace-graph impact`, `trace-graph inspect changes`, `trace-brain facts check-stale`, MCP `graph_impact`, `graph_report`, `brain_check_stale` | `trace-impact` | `/trace:impact` |
 | Save a project decision or convention to memory | `trace-brain remember "<note>"`, MCP `brain_remember` | `trace-context` | `/trace:remember` |
 | Track named goal trails, findings and eval gates | `trace trail list`, `show`, `create`, `findings`, `trace trail gate --strict --json -- TRAIL_ID` | `trace-verify` for gates | `/trace:trail` |
 | Check review readiness and evidence for a committed change | `trace verify --json`, `trace evidence list --rev "BASE..HEAD" --json` | `trace-verify` | `/trace:verify` |
 | Run a sandboxed multi-agent code review | `trace review --no-launch`, `trace review --agents ... --with-provenance` | `trace-review` | `/trace:review` |
-| Resume or hand off work across sessions or agents | `trace sessions`, `trace log`, `trace resume <target> --no-launch --no-rewind` | `trace-handoff` | `/trace:resume` |
+| Resume or hand off work across sessions or agents | `get_brief`, `trace brief --json`, `trace resume --preview --no-rewind -- "$target"` | `trace-handoff` | `/trace:resume` |
 | Restore files to an earlier step or undo a local Trace op | `trace rewind <step> --dry-run --json` -> `--expect-plan`, `trace rewind --undo [step] --dry-run --json`, `trace op log`, `trace undo --dry-run` -> `trace undo` | `trace-handoff` | `/trace:rewind`, `/trace:undo` |
 
 ## 3. Safety and trust guidelines

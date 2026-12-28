@@ -46,13 +46,13 @@ Start with `/trace:menu` whenever you are unsure which of the 13 commands fits.
 | `/trace:setup` | Checks that the `trace` CLI is installed (including Homebrew and `TRACE_INSTALL_DIR` locations) and shows install steps if it is not. After you agree, runs `trace init --agent claude-code`, verifies the result, and optionally registers Brain and Graph MCP servers. |
 | `/trace:status` | Reports whether Trace is installed, initialized and recording Claude Code turns here, from `trace status`, `trace doctor`, `trace companions status` and Claude settings (including user-level hooks before a repo store exists). Read-only. |
 | `/trace:context [query \| file]` | Recalls Trace history, Trace Brain memories and code context progressively (`brain_search(compact=true)` -> `brain_get`, `trace context`, `graph_context`, `brain_check_stale`) with untrusted-data framing. Read-only. |
-| `/trace:why <file>:<line>` | Explains why a line exists, from the agent turn recorded for it (`trace why --messages`). With only a file, it starts from `trace blame`. Read-only. |
+| `/trace:why <file>:<line>` | Checks the saved line or committed evidence with `trace explain`. Separates a local step from a shared claim. With only a file, it starts from `trace blame`. Read-only. |
 | `/trace:impact [symbol \| changes]` | Checks direct callers (`graph_neighbors`), transitive blast radius (`graph_impact`), local diff impact (`trace-graph inspect changes`) and stale architectural facts (`brain_check_stale`). Read-only. |
 | `/trace:remember <note>` | Confirms note text and scope, reminds about `<private>` redaction, and saves a redacted project decision to Trace Brain (`trace-brain remember`), with an optional stale-fact check. |
 | `/trace:trail [list \| create \| show \| findings \| gate]` | Inspects or manages Trace goal trails, checks a strict gate at the current commit and confirms before any mutating action. |
 | `/trace:verify [BASE..HEAD]` | Reports readiness for review, missing checks, findings and evidence for a committed change. Read-only. |
 | `/trace:review [staged \| rev \| pr-url]` | Previews a redacted multi-agent code review plan with `trace review --no-launch`, confirms reviewer/judge agents before launching, and supports `--with-provenance`, `--with-impact` and `github-request --preview`. |
-| `/trace:resume [step, session or branch]` | Loads the handoff of earlier recorded work into the current session with `trace resume --no-launch --no-rewind`. It does not touch your files and does not start another agent. |
+| `/trace:resume [step, session or branch]` | Reads the latest or selected handoff with `get_brief` or `trace brief --json`. For branches it uses `trace resume --preview --no-rewind`. Leaves open turns and files alone. |
 | `/trace:rewind <step> \| undo [step]` | Previews the files a rewind (or `--undo [step]`) would change, asks you to confirm, then restores them with `trace rewind --expect-plan`. |
 | `/trace:undo` | Inspects `trace op log`, previews the last reversible local operation with `trace undo --dry-run`, asks you to confirm, then runs `trace undo`. |
 

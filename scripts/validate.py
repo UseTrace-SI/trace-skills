@@ -721,6 +721,20 @@ def check_trace_commands(root: Path, files: list[str], manifest, report: Report)
                 if command not in available:
                     report.add(rel, f"`trace {command}` does not exist in Trace {version}")
                     continue
+                # The slash command is a read-only inspection. A prepared
+                # resume can end a turn even if it never launches an agent.
+                if rel == "commands/resume.md" and command == "resume":
+                    flags = set(FLAG_RE.findall(rest.split(" -- ", 1)[0]))
+                    if not {"--preview", "--no-rewind"}.issubset(flags):
+                        report.add(rel, "handoff inspection requires --preview and --no-rewind")
+                if rel in {"commands/why.md", "skills/trace-why/SKILL.md"} and command == "revert":
+                    args = rest.split(" -- ", 1)[0].split()
+                    flags = {arg for arg in args if arg.startswith("--")}
+                    # Keep the lookup examples in one unambiguous read-only
+                    # form. An explicit boolean value could disable preview.
+                    if ("--preview" not in flags or not any(arg.startswith("--file=") and arg[7:] for arg in flags)
+                            or any(arg != "--preview" and not arg.startswith("--file=") for arg in flags)):
+                        report.add(rel, "line inspection requires a file preview without apply")
                 for flag in FLAG_RE.findall(rest):
                     if flag not in GLOBAL_FLAGS and f"{command} {flag}" not in available:
                         report.add(rel, f"`trace {command}` has no {flag} in Trace {version}")
