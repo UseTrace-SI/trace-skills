@@ -10,6 +10,8 @@ Notable changes to the Trace skills and the Claude Code plugin. The format follo
 
 ### Changed
 
+- The line lookup guides can preview the GitHub workflow for future squash merges when requested. Setup and publishing remain separate actions.
+
 - `/trace:why` and the portable line skill now distinguish saved lines from committed claims, disclose uncertainty and only request conversation messages on demand. A file revert preview leaves the checkout alone.
 
 - `/trace:resume` and the portable handoff skill now use `get_brief` or `trace brief` to catch up. Branch inspection uses `--preview --no-rewind` so it leaves the recorder and the last prepared context alone. Older CLIs fall back to read-only history commands.

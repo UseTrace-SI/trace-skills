@@ -19,6 +19,10 @@ For a shared note, report the contributor claim, signature status, commit and an
 
 Offer `trace dashboard --port 0 --line path/to/file.go:42` for local inspection, or `trace dashboard --port 0 --review --line path/to/file.go:42` for committed review without personal history. Keep the launch URL private. These commands need a build with line history. Start a server only if the user wants it.
 
+## Future squash merges
+
+If the user asks how to preserve evidence on GitHub, check `trace notes github --help`. On supported builds, `trace notes github --branch main` prints a workflow for review. Substitute the actual trusted target branch. Explain that contributors must publish signed source notes before merging and a maintainer must configure trusted public keys and a signing secret for the workflow. Keep secrets out of chat. A workflow cannot restore an unrecorded edit. Leave setup, file writes and pushes outside this lookup.
+
 ## Additional detail
 
 - **Read conversation messages only when requested**
